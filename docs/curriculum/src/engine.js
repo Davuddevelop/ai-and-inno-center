@@ -314,7 +314,25 @@
   if (isPresenter) { document.body.classList.add('presenter'); buildPresenter(); idx = isNaN(start) ? 0 : start - 1; renderPresenter(); }
   else {
     var small = matchMedia('(max-width: 820px)').matches;
-    if (q.has('print')) { document.body.classList.add('print'); slides.forEach(function (s) { s.classList.add('active'); }); }
+    if (q.has('print')) {
+      // The header, footer and progress bar exist once in the page. A printed deck needs them on every page,
+      // so each slide gets its own copy with its own number, section and progress.
+      document.body.classList.add('print');
+      var tpl = { top: $('.chrome.top'), rule: $('.rule'), bottom: $('.chrome.bottom'), bar: $('.progress') };
+      var two = function (n) { return (n < 10 ? '0' : '') + n; };
+      // a printed countdown would be wrong the day after it was printed, so print the date instead
+      $$('[data-countdown]').forEach(function (n) { n.textContent = 'Jan 20'; if (n.nextElementSibling) n.nextElementSibling.textContent = 'our target date'; });
+      slides.forEach(function (s, k) {
+        s.classList.add('active');
+        var top = tpl.top.cloneNode(true), bottom = tpl.bottom.cloneNode(true), rule = tpl.rule.cloneNode(true), bar = tpl.bar.cloneNode(true);
+        [top, bottom, rule, bar].forEach(function (el) { el.removeAttribute('id'); el.classList.add('pc'); });
+        var pos = top.querySelector('#c-pos'), sec = bottom.querySelector('#c-sec');
+        if (pos) { pos.removeAttribute('id'); pos.textContent = two(k + 1) + ' / ' + two(N); }
+        if (sec) { sec.removeAttribute('id'); sec.textContent = s.dataset.section || ''; }
+        bar.style.width = (N > 1 ? k / (N - 1) * 100 : 100) + '%'; bar.style.transition = 'none';
+        [top, rule, bottom, bar].forEach(function (el) { s.appendChild(el); });
+      });
+    }
     else if (small || q.has('handout')) { setHandout(true); }
     else { fit(); show(isNaN(start) ? 0 : start - 1, true); }
   }

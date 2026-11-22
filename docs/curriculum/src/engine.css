@@ -292,6 +292,10 @@ body.handout svg.git { height: 200px; }
   .slide { position: relative; opacity: 1; visibility: visible; width: 1280px; height: 720px; page-break-after: always; break-after: page; overflow: hidden; }
   .overlay, .pv { display: none !important; }
 }
+/* printed pages carry their own header, footer and progress bar (see the print branch in engine.js) */
+body.print .stage > .chrome, body.print .stage > .rule, body.print .stage > .progress { display: none; }
+body.print .slide .chrome { display: flex; }
+body.print .slide .rule, body.print .slide .progress { display: block; }
 
 @media (prefers-reduced-motion: reduce) { .slide, .step, .progress { transition: none; } }
 
