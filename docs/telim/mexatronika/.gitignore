@@ -1,0 +1,3 @@
+# Regenerate with src/build.py. The finished PDF is a build output, not a source file.
+build/
+out/

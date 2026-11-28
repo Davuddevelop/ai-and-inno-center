@@ -1,0 +1,181 @@
+/* Extra pieces for the interactive training PDF. Loaded after docs/curriculum/src/engine.css, so the pages share its
+   tokens: navy ground, lime accent, Fraunces / Geist / Geist Mono. Nothing here changes how the course decks look. */
+
+/* ----------------------------------------------------------------- photos */
+.ph { display: block; border-radius: 14px; border: 1px solid var(--line2); object-fit: cover; background: var(--bg2); }
+.ph.abs { position: absolute; }
+
+/* a page with a photo on one side: keep the text column narrow */
+.slide.pr .title, .slide.pr .lede { max-width: 690px; }
+.slide.pr .wr { width: 690px; display: flex; flex-direction: column; gap: 18px; }
+.slide.pl .title, .slide.pl .lede { max-width: 640px; }
+.slide.pl .inner { padding-left: 560px; }
+
+/* ---------------------------------------------------------- link buttons */
+a.go { display: inline-block; font-family: var(--mono); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text); border: 1px solid var(--accent); border-radius: 999px; padding: 9px 18px; text-decoration: none; line-height: 1.2; }
+a.go.p { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+a.go.sm { font-size: 10.5px; padding: 5px 12px; letter-spacing: 0.1em; }
+.btnrow { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* ------------------------------------------------------- running chrome */
+.chrome .mid { color: var(--dim); }
+.chrome.top .logos { display: flex; gap: 10px; align-items: center; margin-top: -9px; }
+.chrome.top .logos img { height: 28px; width: auto; display: block; }
+.chrome.bottom .nav { display: flex; gap: 8px; align-items: center; }
+.chrome.bottom .pg { min-width: 64px; text-align: right; }
+
+/* ---------------------------------------------------- form field slots
+   The field itself is added to the PDF afterwards (build.py). These boxes reserve its place and give the page its look. */
+.fld { display: inline-block; vertical-align: middle; flex: none; background: rgba(255, 255, 255, 0.045); border: 1.5px solid var(--line2); }
+.fld.chk { width: 28px; height: 28px; border-radius: 7px; }
+.fld.rad { width: 26px; height: 26px; border-radius: 50%; }
+.fld.cmb { width: 78px; height: 38px; border-radius: 9px; position: relative; }
+.fld.cmb::after { content: ""; position: absolute; right: 10px; top: 16px; border: 5px solid transparent; border-top: 7px solid var(--muted); border-bottom: 0; }
+.fld.txt { border-radius: 10px; width: 100%; }
+
+/* ------------------------------------------------------------ components */
+.crow { display: flex; gap: 18px; align-items: flex-start; font-size: 22px; line-height: 1.4; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.crow:last-child { border-bottom: 0; }
+.crow .fld { margin-top: 1px; }
+.crow b { color: var(--text); }
+.crows { display: flex; flex-direction: column; }
+
+.mrow { display: grid; grid-template-columns: 46px 1fr 86px; gap: 16px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 22px; line-height: 1.3; }
+.mrow:last-child { border-bottom: 0; }
+.mrow .n { font-family: var(--display); font-size: 32px; color: var(--accent); line-height: 1; }
+.mrow small { display: block; font-size: 17px; color: var(--muted); margin-top: 2px; }
+.pick { display: flex; flex-direction: column; gap: 10px; }
+.pick .it { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; font-size: 20px; line-height: 1.32; color: var(--text); padding: 11px 14px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; }
+.lb { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: 15px; }
+.twocol { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; align-items: start; }
+.twocol.even { grid-template-columns: 1fr 1fr; }
+.hd { font-family: var(--mono); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+
+.q { border: 1px solid var(--line); background: var(--bg2); border-radius: 14px; padding: 13px 20px 11px; }
+.q .qh { font-size: 22px; line-height: 1.3; font-weight: 500; display: flex; gap: 12px; margin-bottom: 8px; }
+.q .qh i { font-style: normal; font-family: var(--display); color: var(--accent); font-size: 28px; line-height: 1; padding-top: 1px; }
+.q .qo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; }
+.q .o { display: flex; gap: 11px; align-items: flex-start; font-size: 19px; line-height: 1.3; color: var(--muted); }
+.q .o b { color: var(--accent); font-family: var(--mono); font-weight: 400; margin-right: 5px; }
+.q .o .fld { margin-top: 0; }
+.qs { display: flex; flex-direction: column; gap: 12px; }
+
+.sit { display: grid; grid-template-columns: 1fr 150px 150px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 21px; line-height: 1.35; }
+.sit.h { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 0 0 8px; border-bottom: 1px solid var(--line2); }
+.sit .c { display: flex; gap: 10px; align-items: center; justify-content: flex-start; color: var(--muted); font-size: 18px; }
+.sit:last-child { border-bottom: 0; }
+
+.trow { display: grid; grid-template-columns: 330px 1fr; gap: 22px; align-items: center; margin-bottom: 12px; }
+.trow .tl2 { font-size: 21px; line-height: 1.3; }
+.trow .tl2 b { color: var(--accent); font-family: var(--mono); font-weight: 400; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+.icards { display: grid; gap: 22px; }
+.icards.c3 { grid-template-columns: repeat(3, 1fr); }
+.icards.c4 { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.icard { background: var(--bg2); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.icard img { width: 100%; object-fit: cover; display: block; }
+.icard .b { padding: 14px 20px 16px; display: flex; flex-direction: column; gap: 6px; }
+.icard .ct { font-family: var(--mono); font-size: 13px; letter-spacing: 0.16em; color: var(--accent); }
+.icard h3 { font-family: var(--display); font-weight: 500; font-size: 28px; line-height: 1.15; }
+.icard p { font-size: 18.5px; line-height: 1.38; color: var(--muted); text-wrap: pretty; }
+.icard .btnrow { margin-top: 8px; }
+
+.tbl.kt td, .tbl.kt th { font-size: 19px; }
+.tbl.kt td:first-child { white-space: nowrap; }
+.ok { color: var(--accent); font-weight: 600; }
+.tick { display: inline-block; width: 18px; height: 10px; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg) translateY(-3px); margin-right: 10px; }
+
+.cv-photo { right: 0; top: 0; width: 520px; height: 720px; border-radius: 0; border: 0; border-left: 1px solid var(--line2); }
+.cv-fade { position: absolute; right: 0; top: 0; width: 520px; height: 720px; background: linear-gradient(90deg, var(--bg) 0%, rgba(10, 18, 38, 0.55) 38%, rgba(10, 18, 38, 0.25) 100%); }
+.cover .logos2 { position: absolute; right: 56px; top: 26px; display: flex; gap: 14px; align-items: center; z-index: 6; }
+.cover .logos2 img { height: 54px; width: auto; display: block; }
+.cover .mentors { margin-top: 30px; }
+.cover .mentors p { font-size: 23px; line-height: 1.45; color: var(--text); }
+.cover .foot { font-size: 19px; line-height: 1.45; color: var(--muted); margin-top: 22px; }
+.cover .inner { justify-content: center; padding-bottom: 58px; max-width: 760px; }
+.cover h1 { font-size: 76px; max-width: 700px; }
+.cover .sub { font-size: 26px; margin-top: 18px; }
+.cover .meta { margin-top: 22px; }
+.thanks .inner { justify-content: center; max-width: 620px; }
+.thanks h1 { font-family: var(--display); font-weight: 500; font-size: 86px; line-height: 1.02; letter-spacing: -0.025em; margin-top: 18px; }
+.thanks h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
+.thanks .sub { font-size: 28px; color: var(--muted); margin-top: 18px; }
+.thanks .foot { font-size: 20px; line-height: 1.5; color: var(--text); margin-top: 28px; }
+
+/* ---------------------------------------------------- page-specific rows */
+.hw { display: grid; grid-template-columns: 200px 1fr; gap: 22px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 21px; line-height: 1.35; }
+.hw b { color: var(--text); }
+.hw .m { color: var(--muted); }
+
+.tocrow { display: grid; grid-template-columns: 56px 1fr 130px 84px 90px; gap: 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.tocrow .n { font-family: var(--display); font-size: 30px; line-height: 1; color: var(--accent); }
+.tocrow .t b { font-size: 23px; font-weight: 500; }
+.tocrow .t small { display: block; font-size: 16px; color: var(--muted); margin-top: 2px; }
+.tocrow .pg { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; color: var(--muted); }
+.tocrow .c { display: flex; justify-content: center; }
+.tocrow.h { padding: 0 0 6px; border-bottom: 1px solid var(--line2); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+.res-r { display: flex; flex-direction: column; gap: 12px; }
+.res-r .hd { margin-bottom: 0; }
+.gl .tbl.kt td { padding-top: 5px; padding-bottom: 5px; font-size: 16.5px; }
+.gl .tbl.kt th { font-size: 12px; }
+
+/* the big logos sit on the cover and closing page, so the running header omits its small ones there */
+.cover .chrome .logos, .thanks .chrome .logos { display: none; }
+.cover .chrome.top .mid, .thanks .chrome.top .mid { display: none; }
+
+
+/* ------------------------------------------- denser, for a text-heavy training */
+.telim h2.title { font-size: 42px; margin-top: 10px; }
+.telim .lede { font-size: 21px; line-height: 1.36; margin-top: 8px; }
+.telim .inner { padding-top: 82px; padding-bottom: 54px; }
+.telim .body { margin-top: 18px; gap: 14px; }
+.telim .callout { font-size: 19px; padding: 11px 20px; line-height: 1.38; }
+.telim ol.steps { gap: 10px; }
+.telim ol.steps.sm li { font-size: 20px; line-height: 1.34; }
+.telim ul.list.sm { gap: 9px; }
+.telim ul.list.sm li { font-size: 20px; line-height: 1.34; }
+.telim .card.sm p { font-size: 17.5px; }
+.telim .icard p { font-size: 17.5px; line-height: 1.36; }
+.telim .icard .b { padding: 12px 18px 14px; gap: 5px; }
+.telim .icard h3 { font-size: 26px; }
+.crow { padding: 7px 0; font-size: 20.5px; }
+.res-r .card { padding: 12px 18px; gap: 3px; }
+.res-r .card h3 { font-size: 22px; }
+.res-r .card p { font-size: 16.5px; }
+.res-r .card .ct { font-size: 11.5px; }
+.trow { margin-bottom: 8px; }
+.tocrow { padding: 5px 0; }
+.tocrow .t small { font-size: 14.5px; }
+.tocrow .t b { font-size: 21px; }
+.tocrow .n { font-size: 27px; }
+
+/* answer-key and glossary tables: fixed columns so the answers do not get squeezed */
+.tbl.kt { table-layout: fixed; }
+.tbl.kt th:nth-child(1) { width: 200px; }
+.tbl.kt th:nth-child(2) { width: 330px; }
+.tbl.kt td:nth-child(2) { white-space: normal; font-family: var(--mono); font-size: 16px; letter-spacing: .04em; color: var(--accent); }
+.gl .tbl.kt th:nth-child(1) { width: 150px; }
+.gl .tbl.kt th:nth-child(2) { width: auto; }
+.gl .tbl.kt td:nth-child(2) { font-family: var(--sans); letter-spacing: 0; color: var(--muted); font-size: 16.5px; white-space: normal; }
+.tbl.kt td:first-child { white-space: normal; }
+
+/* logos on the cover and closing page (these are not inside .cover only) */
+.logos2 { position: absolute; right: 56px; top: 26px; display: flex; gap: 14px; align-items: center; z-index: 6; }
+.logos2 img { height: 54px; width: auto; display: block; }
+.cv-fade { background: linear-gradient(90deg, var(--bg) 0%, rgba(10, 18, 38, 0.5) 34%, rgba(10, 18, 38, 0.08) 100%); }
+.howto { grid-template-columns: 1.55fr 1fr; gap: 36px; }
+.howto .hw { grid-template-columns: 150px 1fr; font-size: 19.5px; }
+.hw-r { display: flex; flex-direction: column; gap: 14px; }
+.hw-r .hd { margin-bottom: 5px; }
+.tocrow { padding: 3px 0; }
+.tocrow .t b { font-size: 20px; }
+.tocrow .t small { font-size: 14px; }
+.tocrow .n { font-size: 25px; }
+.tbl.kt td { font-size: 17.5px; padding: 6px 8px; }
+.tbl.kt th { padding: 6px 8px; font-size: 12px; }
+.tocrow .t b, .tocrow .t small { display: inline; }
+.tocrow .t small { margin-left: 12px; font-size: 14.5px; }
+.tocrow { padding: 4px 0; }
+.howto .hw { font-size: 21px; padding: 12px 0; }
