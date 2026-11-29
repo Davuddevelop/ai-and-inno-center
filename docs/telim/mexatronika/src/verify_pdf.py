@@ -17,8 +17,11 @@ import pymupdf
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
-PDF = ROOT / "out" / "Mexatronika-ve-reqemsal-istehsal-Telim.pdf"
-layout = json.loads((ROOT / "build" / "layout.json").read_text())
+THEME = "white" if "--theme" in sys.argv and sys.argv[sys.argv.index("--theme") + 1] == "white" else "dark"
+SUFFIX = "-white" if THEME == "white" else ""
+args = [a for i, a in enumerate(sys.argv[1:], 1) if a != "--theme" and sys.argv[i - 1] != "--theme"]
+PDF = ROOT / "out" / f"Mexatronika-ve-reqemsal-istehsal-Telim{SUFFIX}.pdf"
+layout = json.loads((ROOT / "build" / f"layout{SUFFIX}.json").read_text())
 meta = json.loads((ROOT / "build" / "pages.json").read_text())
 
 fails = 0
@@ -151,7 +154,7 @@ with tempfile.TemporaryDirectory() as td:
     ok(lime_pixels(page_of["res_m1_1"], vals["res_m1_1"][1]) > 30, "the ticked box is drawn with a lime tick")
     ok(lime_pixels(page_of["m1_q1"], next(r for v, r in rvals if v == "D")) > 30, "the chosen radio button is drawn with a lime dot")
     ok(lime_pixels(page_of["m1_q1"], next(r for v, r in rvals if v == "Off")) < 5, "an unchosen radio button shows no dot")
-    g[page_of["plan_idea"]].get_pixmap(dpi=110).save(ROOT / "build" / "filled-check.png")
+    g[page_of["plan_idea"]].get_pixmap(dpi=110).save(ROOT / "build" / f"filled-check{SUFFIX}.png")
     g.close()
 
 # ------------------------------------------------------------------ text
@@ -166,7 +169,7 @@ unembedded = [l.split()[0] for l in fonts if l.strip() and " no  no" in l]
 ok(fonts and set(unembedded) <= {"Helvetica"}, "every font on the pages is embedded (only the form fields use plain Helvetica)", unembedded)
 
 # ------------------------------------------------------------------ the original deck's wording
-orig = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+orig = pathlib.Path(args[0]) if args else None
 if orig and orig.exists():
     ot = "\n".join(p.get_text() for p in pymupdf.open(orig))
     sents = [norm(s).strip() for s in re.split(r"(?<=[.!?])\s+|\n", ot) if len(s.strip()) > 28]

@@ -1,0 +1,43 @@
+/* White-page version of the training. Same layout, type and components as the dark one; only colours change.
+   Every text colour below keeps at least 4.5:1 on white (and on the pale card and callout tints).
+   Lime cannot be text on white (1.2:1), so it stays a fill: buttons, tick boxes, the marker under italic words.
+   Where the dark version used lime as text, this one uses a deeper green. */
+:root {
+  --bg: #ffffff; --bg2: #f3f6fb; --bg3: #e8eef8;
+  --text: #0a1226; --muted: #46567c; --dim: #5f6f93;
+  --accent: #2f7300; --accent-ink: #0a1226; --accent-dim: rgba(185, 255, 75, 0.30);
+  --lime: #b9ff4b;
+  --line: rgba(10, 18, 38, 0.13); --line2: rgba(10, 18, 38, 0.28);
+  --warn: #a65f00; --bad: #c43c3c;
+}
+html, body, .stage { background: #ffffff; color: var(--text); }
+
+/* the italic word in a title: navy on a lime marker, our accent without needing lime as text */
+h2.title em, .cover h1 em, .thanks h1 em {
+  color: var(--text); padding: 0 0.07em;
+  background: linear-gradient(transparent 60%, var(--lime) 60%, var(--lime) 93%, transparent 93%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+.callout { border-left: 4px solid var(--lime); background: var(--accent-dim); }
+.callout.warn { border-left-color: #e8962a; background: rgba(255, 180, 84, 0.16); }
+.callout.bad { border-left-color: var(--bad); background: rgba(196, 60, 60, 0.08); }
+.card.hl { border-color: #8fd10e; }
+.tag.a { border-color: rgba(47, 115, 0, 0.45); }
+
+a.go { border: 1.5px solid var(--text); color: var(--text); background: #ffffff; }
+a.go.p { background: var(--lime); border-color: var(--lime); color: var(--text); }
+a.go.sm { border-width: 1px; border-color: rgba(10, 18, 38, 0.4); }
+.chrome.bottom .nav a.go.sm { background: #ffffff; }
+
+.fld { background: #f7f9fd; border: 1.5px solid rgba(10, 18, 38, 0.32); }
+.icard { border-left: 4px solid var(--lime); }
+.q, .pick .it, .card, .icard { box-shadow: 0 1px 0 rgba(10, 18, 38, 0.04); }
+
+/* cover and closing page: the photo sits on the right and fades into white */
+.cv-fade { background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.6) 30%, rgba(255, 255, 255, 0) 100%); }
+.cv-fade.tf { background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.7) 30%, rgba(255, 255, 255, 0) 100%); }
+.cover .chrome.top b, .thanks .chrome.top b { color: var(--muted); }
+
+/* the big logos sit on the photo, so they get a white backing: the navy mark would disappear on a dark picture */
+.logos2 { background: #ffffff; padding: 8px 16px; border-radius: 14px; top: 22px; right: 48px; box-shadow: 0 2px 12px rgba(10, 18, 38, 0.2); }

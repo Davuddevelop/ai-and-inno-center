@@ -25,7 +25,11 @@ BUILD = ROOT / "build"
 OUT = ROOT / "out"
 PX = 0.75                                   # one CSS pixel is 0.75 PDF points
 LIME = (0.725, 1.0, 0.294)
-INK = (0.949, 0.961, 0.933)
+NAVY = (0.039, 0.071, 0.149)
+THEME = "white" if "--theme" in sys.argv and sys.argv[sys.argv.index("--theme") + 1] == "white" else "dark"
+SUFFIX = "-white" if THEME == "white" else ""
+# text typed or chosen in a field: light on the dark pages, navy on the white ones
+INK = NAVY if THEME == "white" else (0.949, 0.961, 0.933)
 K = 0.5523                                  # circle from four Bezier curves
 
 
@@ -34,18 +38,36 @@ def rect(r, inset_x=0.0, inset_y=0.0):
     return pymupdf.Rect(x * PX + inset_x, y * PX + inset_y, (x + w) * PX - inset_x, (y + h) * PX - inset_y)
 
 
+def rounded(w, h, r):
+    c = r * K
+    return (f"{r:.2f} 0 m {w-r:.2f} 0 l {w-r+c:.2f} 0 {w:.2f} {r-c:.2f} {w:.2f} {r:.2f} c {w:.2f} {h-r:.2f} l {w:.2f} {h-r+c:.2f} {w-r+c:.2f} {h:.2f} {w-r:.2f} {h:.2f} c "
+            f"{r:.2f} {h:.2f} l {r-c:.2f} {h:.2f} 0 {h-r+c:.2f} 0 {h-r:.2f} c 0 {r:.2f} l 0 {r-c:.2f} {r-c:.2f} 0 {r:.2f} 0 c h\n")
+
+
 def tick_stream(w, h):
+    tick = f"{w*0.22:.2f} {h*0.52:.2f} m {w*0.43:.2f} {h*0.27:.2f} l {w*0.80:.2f} {h*0.76:.2f} l S\n"
+    if THEME == "white":        # lime fill with a navy tick: visible on white and on-brand
+        r, g, b = LIME
+        n1, n2, n3 = NAVY
+        return (f"{r} {g} {b} rg\n{rounded(w, h, 3.2)}f\n{n1} {n2} {n3} RG 2.6 w 1 J 1 j\n{tick}").encode()
     r, g, b = LIME
-    return (f"{r} {g} {b} RG 2.4 w 1 J 1 j\n{w*0.22:.2f} {h*0.52:.2f} m {w*0.43:.2f} {h*0.27:.2f} l {w*0.80:.2f} {h*0.76:.2f} l S\n").encode()
+    return (f"{r} {g} {b} RG 2.4 w 1 J 1 j\n{tick}").encode()
+
+
+def disc(cx, cy, rad):
+    c = rad * K
+    return (f"{cx+rad:.2f} {cy:.2f} m\n{cx+rad:.2f} {cy+c:.2f} {cx+c:.2f} {cy+rad:.2f} {cx:.2f} {cy+rad:.2f} c\n"
+            f"{cx-c:.2f} {cy+rad:.2f} {cx-rad:.2f} {cy+c:.2f} {cx-rad:.2f} {cy:.2f} c\n{cx-rad:.2f} {cy-c:.2f} {cx-c:.2f} {cy-rad:.2f} {cx:.2f} {cy-rad:.2f} c\n"
+            f"{cx+c:.2f} {cy-rad:.2f} {cx+rad:.2f} {cy-c:.2f} {cx+rad:.2f} {cy:.2f} c\nf\n")
 
 
 def dot_stream(w, h):
     r, g, b = LIME
-    rad, cx, cy = min(w, h) * 0.30, w / 2, h / 2
-    c = rad * K
-    return (f"{r} {g} {b} rg\n{cx+rad:.2f} {cy:.2f} m\n{cx+rad:.2f} {cy+c:.2f} {cx+c:.2f} {cy+rad:.2f} {cx:.2f} {cy+rad:.2f} c\n"
-            f"{cx-c:.2f} {cy+rad:.2f} {cx-rad:.2f} {cy+c:.2f} {cx-rad:.2f} {cy:.2f} c\n{cx-rad:.2f} {cy-c:.2f} {cx-c:.2f} {cy-rad:.2f} {cx:.2f} {cy-rad:.2f} c\n"
-            f"{cx+c:.2f} {cy-rad:.2f} {cx+rad:.2f} {cy-c:.2f} {cx+rad:.2f} {cy:.2f} c\nf\n").encode()
+    cx, cy = w / 2, h / 2
+    if THEME == "white":        # a lime disc with a navy centre
+        n1, n2, n3 = NAVY
+        return (f"{r} {g} {b} rg\n{disc(cx, cy, min(w, h) * 0.46)}{n1} {n2} {n3} rg\n{disc(cx, cy, min(w, h) * 0.2)}").encode()
+    return (f"{r} {g} {b} rg\n{disc(cx, cy, min(w, h) * 0.30)}").encode()
 
 
 def new_widget(page, **kw):
@@ -69,10 +91,10 @@ def restyle_on_state(doc, widget, make_stream, on_name):
 
 
 def main():
-    layout = json.loads((BUILD / "layout.json").read_text())
+    layout = json.loads((BUILD / f"layout{SUFFIX}.json").read_text())
     meta = json.loads((BUILD / "pages.json").read_text())
     key_to_page = {p["key"]: p["n"] - 1 for p in meta["pages"]}
-    doc = pymupdf.open(BUILD / "base.pdf")
+    doc = pymupdf.open(BUILD / f"base{SUFFIX}.pdf")
     assert doc.page_count == len(layout), (doc.page_count, len(layout))
     seen_fields, radios = set(), {}
     stats = {"link": 0, "check": 0, "radio": 0, "combo": 0, "text": 0}
@@ -133,7 +155,7 @@ def main():
     doc.xref_set_key(cat, "Lang", "(az)")
     doc.xref_set_key(cat, "ViewerPreferences", "<</DisplayDocTitle true>>")
     OUT.mkdir(exist_ok=True)
-    out = OUT / "Mexatronika-ve-reqemsal-istehsal-Telim.pdf"
+    out = OUT / f"Mexatronika-ve-reqemsal-istehsal-Telim{SUFFIX}.pdf"
     doc.save(out, garbage=3, deflate=True)
     print(f"wrote {out.name}: {doc.page_count} pages, {stats['link']} links, {len(meta['bookmarks'])} bookmarks, "
           f"{stats['check']} check boxes, {len(radios)} radio groups ({stats['radio']} buttons), {stats['combo']} drop-downs, {stats['text']} text fields")

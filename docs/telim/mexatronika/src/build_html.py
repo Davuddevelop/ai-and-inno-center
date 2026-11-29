@@ -23,6 +23,10 @@ from lib import B, CALLOUT, CARD, COLS, FLOW, STEPS, TABLE, UL, Raw, fmt, slide 
 OUTDIR = ROOT / "build"
 TITLE = "Mexatronika və rəqəmsal istehsal"
 
+# "dark" (navy pages) or "white"; set from --theme in main(). The white pages need the navy version of our logo.
+THEME = "dark"
+LOGO = "logo-mark.png"
+
 
 # ------------------------------------------------------------------ small helpers
 def attr(s):
@@ -117,7 +121,7 @@ def p_cover():
   {row_btns(go("howto", "Təlimə başla", primary=True), go("toc", "Mündəricat"))}
 </div>
 {img("team.jpg", "abs cv-photo", alt="Şagirdlər elektron qurğu üzərində işləyir")}<div class="cv-fade"></div>
-<div class="logos2"><img src="../assets/logo-mark.png" alt="AI Innovation Center"><img src="../assets/seal-baku-avropa-liseyi.png" alt="Bakı Avropa Liseyi"></div>'''
+<div class="logos2"><img src="../assets/{LOGO}" alt="AI Innovation Center"><img src="../assets/seal-baku-avropa-liseyi.png" alt="Bakı Avropa Liseyi"></div>'''
     return html, "cover"
 
 
@@ -523,8 +527,8 @@ def p_thanks():
   <p class="foot">AI Innovation Center · Bakı Avropa Liseyi<br>Bakı Rabitə Kolleci ilə əməkdaşlıq</p>
   <div style="margin-top:30px">{row_btns(go("toc", "Mündəricata qayıt", primary=True), go("result", "Nəticə vərəqi"))}</div>
 </div>
-{img("team.jpg", "abs cv-photo", alt="Şagirdlər elektron qurğu üzərində işləyir")}<div class="cv-fade" style="background:linear-gradient(90deg,var(--bg) 0%,rgba(10,18,38,.62) 45%,rgba(10,18,38,.55) 100%)"></div>
-<div class="logos2"><img src="../assets/logo-mark.png" alt="AI Innovation Center"><img src="../assets/seal-baku-avropa-liseyi.png" alt="Bakı Avropa Liseyi"></div>'''
+{img("team.jpg", "abs cv-photo", alt="Şagirdlər elektron qurğu üzərində işləyir")}<div class="cv-fade tf"></div>
+<div class="logos2"><img src="../assets/{LOGO}" alt="AI Innovation Center"><img src="../assets/seal-baku-avropa-liseyi.png" alt="Bakı Avropa Liseyi"></div>'''
     return html, "thanks"
 
 
@@ -549,7 +553,7 @@ BOOKMARKS = [
 def chrome(i, n, key, section, prev_key, next_key):
     pg = f"{i:02d} / {n:02d}"
     top = (f'<div class="chrome top pc"><span><b>AI &amp; Innovation Center</b></span><span class="mid">{lib.esc(TITLE)}</span>'
-           f'<span class="logos"><img src="../assets/logo-mark.png" alt=""><img src="../assets/seal-baku-avropa-liseyi.png" alt=""></span></div><div class="rule pc"></div>')
+           f'<span class="logos"><img src="../assets/{LOGO}" alt=""><img src="../assets/seal-baku-avropa-liseyi.png" alt=""></span></div><div class="rule pc"></div>')
     nav = ""
     if i > 1:
         nav = f'<span class="nav">{go(prev_key, "Geri", small=True)}{go("toc", "Mündəricat", small=True)}{go(next_key, "İrəli", small=True) if next_key else ""}</span>'
@@ -559,6 +563,12 @@ def chrome(i, n, key, section, prev_key, next_key):
 
 
 def main():
+    global THEME, LOGO
+    if "--theme" in sys.argv:
+        THEME = sys.argv[sys.argv.index("--theme") + 1]
+    assert THEME in ("dark", "white"), THEME
+    LOGO = "logo-mark-navy.png" if THEME == "white" else "logo-mark.png"
+    suffix = "-white" if THEME == "white" else ""
     OUTDIR.mkdir(exist_ok=True)
     for i, (key, _, _) in enumerate(PAGES, 1):
         PNUM[key] = i
@@ -572,20 +582,22 @@ def main():
         sections.append(f'<section class="slide std active {cls}" id="p-{key}" data-key="{key}" data-section="{attr(section)}">{body}{ch}</section>')
     fonts = (CUR / "fonts.css").read_text().replace("url(fonts/", f"url({(CUR.parent / 'slides' / 'fonts').as_uri()}/")
     css = (CUR / "engine.css").read_text() + "\n" + (HERE / "telim.css").read_text()
+    if THEME == "white":
+        css += "\n" + (HERE / "theme-white.css").read_text()
     doc = f'''<!doctype html>
 <html lang="az"><head><meta charset="utf-8"><title>{lib.esc(TITLE)} | Təlim materialı</title>
 <style>{fonts}
 {css}</style></head>
-<body class="print telim"><div class="deck"><div class="stage">
+<body class="print telim theme-{THEME}"><div class="deck"><div class="stage">
 {chr(10).join(sections)}
 </div></div></body></html>'''
-    (OUTDIR / "telim.html").write_text(doc, encoding="utf-8")
+    (OUTDIR / f"telim{suffix}.html").write_text(doc, encoding="utf-8")
     (OUTDIR / "pages.json").write_text(json.dumps({
         "pages": [{"key": k, "section": s, "n": PNUM[k]} for k, s, _ in PAGES],
         "bookmarks": [[lvl, t, PNUM[k]] for lvl, t, k in BOOKMARKS],
         "title": TITLE,
     }, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"built {n} pages -> {OUTDIR / 'telim.html'}")
+    print(f"built {n} pages ({THEME}) -> {OUTDIR / f'telim{suffix}.html'}")
 
 
 if __name__ == "__main__":

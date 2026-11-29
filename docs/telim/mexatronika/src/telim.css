@@ -179,3 +179,8 @@ a.go.sm { font-size: 10.5px; padding: 5px 12px; letter-spacing: 0.1em; }
 .tocrow .t small { margin-left: 12px; font-size: 14.5px; }
 .tocrow { padding: 4px 0; }
 .howto .hw { font-size: 21px; padding: 12px 0; }
+
+.cv-fade.tf { background: linear-gradient(90deg, var(--bg) 0%, rgba(10, 18, 38, 0.62) 45%, rgba(10, 18, 38, 0.55) 100%); }
+
+/* a page number sitting on a photograph is unreadable, and a cover does not need one */
+.cover .chrome .pg, .thanks .chrome .pg { display: none; }
