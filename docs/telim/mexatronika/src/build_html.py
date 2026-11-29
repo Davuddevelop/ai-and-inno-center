@@ -17,6 +17,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 CUR = ROOT.parents[0].parent / "curriculum" / "src"        # docs/curriculum/src, the course design system
 sys.path.insert(0, str(CUR))
+sys.path.insert(0, str(HERE))
+import diagrams  # noqa: E402
 import lib  # noqa: E402
 from lib import B, CALLOUT, CARD, COLS, FLOW, STEPS, TABLE, UL, Raw, fmt, slide  # noqa: E402
 
@@ -76,6 +78,7 @@ def lbadge(c):
 
 
 # ------------------------------------------------------------------ page registry
+ROOMY = {"m1-match", "m1-order", "m1-loops", "m1-quiz", "m2-trade", "m2-safety", "m2-quiz", "m3-lcheck", "m3-quiz", "m4-scen", "m5-cycle", "key1", "key2"}
 PAGES = []      # (key, section label, builder)
 PNUM = {}       # key -> 1-based page number, filled before any page is built
 
@@ -118,29 +121,11 @@ def p_cover():
   <div class="mentors"><div class="kicker">Mentorlar</div>
     <p>Tofiq Tağızadə — 9-cu sinif<br>Mələk Məmmədli — 10-cu sinif<br>Hüseyn Bayramov — 9-cu sinif</p></div>
   <p class="foot">AI Innovation Center · Bakı Avropa Liseyi<br>Bakı Rabitə Kolleci ilə əməkdaşlıq</p>
-  {row_btns(go("howto", "Təlimə başla", primary=True), go("toc", "Mündəricat"))}
+  {row_btns(go("toc", "Təlimə başla", primary=True), go("toc", "Mündəricat"))}
 </div>
 {img("team.jpg", "abs cv-photo", alt="Şagirdlər elektron qurğu üzərində işləyir")}<div class="cv-fade"></div>
 <div class="logos2"><img src="../assets/{LOGO}" alt="AI Innovation Center"><img src="../assets/seal-baku-avropa-liseyi.png" alt="Bakı Avropa Liseyi"></div>'''
     return html, "cover"
-
-
-@page("howto", "Başlamazdan əvvəl")
-def p_howto():
-    def hw(demo, name, desc):
-        return f'<div class="hw"><div>{demo}</div><div><b>{name}.</b> <span class="m">{desc}</span></div></div>'
-    rows = "".join([
-        hw(go("toc", "Mündəricat", small=True), "Yaşıl çərçivəli düymə", "Keçid edir: mündəricata, növbəti səhifəyə və ya cavab açarına aparır."),
-        hw(chk("demo_check", "Nümunə: qeyd qutusu"), "Qutu", "Yoxladığını işarələ. İkinci kliklə işarəni götür."),
-        hw(combo("demo_combo", "Nümunə: açılan siyahı", list("ABC")), "Açılan siyahı", "Klik et və cavabın hərfini seç."),
-        hw(f'{radio("demo_radio", "A", "Nümunə: variant A")} &nbsp; {radio("demo_radio", "B", "Nümunə: variant B")}', "Dairə", "Testdə bir cavab seç. Seçimi dəyişsən, əvvəlki silinir."),
-        hw('<span style="display:block;width:160px">' + str(text("demo_text", "Nümunə: yazı xanası", 36)) + "</span>", "Yazı xanası", "Öz sözlərinlə yaz."),
-    ])
-    right = (f'<div><div class="hd">Adın və soyadın</div>{text("name", "Adın və soyadın", 44)}</div>'
-             f'<div><div class="hd">Sinif</div>{text("sinif", "Sinif", 44)}</div>'
-             + str(CALLOUT("Doldurduqlarını saxlamaq üçün PDF-i yadda saxla (Adobe Acrobat-da və ya brauzerin «Yadda saxla» düyməsi ilə). Bəzi telefon və planşet tətbiqləri doldurulan xanaları saxlamaya bilər.", kind="warn", title="Saxlamaq haqqında")))
-    body = Raw(f'<div class="twocol howto"><div>{rows}</div><div class="hw-r">{right}</div></div>')
-    return inner("Bu təlim _interaktivdir_", body, "Başlamazdan əvvəl", "Oxu, sonra özün yoxla. Hər modulun sonunda tapşırıq və qısa test var."), ""
 
 
 @page("toc", "Mündəricat")
@@ -165,7 +150,10 @@ def p_toc():
         cb = chk(done, f"Bitirdim: {t}") if done else ""
         rows += (f'<div class="tocrow"><span class="n">{n}</span><span class="t"><b>{lib.esc(t)}</b><small>{lib.esc(sub)}</small></span>'
                  f'<span class="pg">{pg}</span><span>{go(key, "Aç", small=True)}</span><span class="c">{cb}</span></div>')
-    return inner("Təlimin _xəritəsi_", Raw(head + rows), "Mündəricat"), ""
+    who = (f'<div class="idrow"><div class="idf"><span>Adın və soyadın</span>{text("name", "Adın və soyadın", 34, size=20)}</div>'
+           f'<div class="idf"><span>Sinif</span>{text("sinif", "Sinif", 34, size=20)}</div></div>')
+    return inner("Təlimin _xəritəsi_", Raw(head + rows + who), "Mündəricat",
+                 "Qutuları işarələ, cavabları seç, xanalara yaz. Doldurduqlarını saxlamaq üçün PDF-i yadda saxla."), "toc"
 
 
 @page("dirs", "Proqram")
@@ -229,15 +217,23 @@ def p_m1_order():
              "İkinci sensor mövqeyi bildirir; mühərrik dayanır.", "Sensor metal detalı görür və siqnal göndərir."]
     left = '<div class="pick">' + "".join(f'<div class="it">{lbadge("ABCD"[i])}<span>{lib.esc(t)}</span></div>' for i, t in enumerate(cards)) + "</div>"
     right = "".join(f'<div class="mrow"><span class="n">{i}</span><span>{i}-ci addım</span>{combo(f"m1_order_{i}", f"{i}-ci addım: hərf", list("ABCD"))}</div>' for i in range(1, 5))
-    body = B(Raw(f'<div class="twocol even"><div>{left}</div><div>{right}</div></div>'), row_btns(go("key1", "Cavabı yoxla", primary=True), go("m1-loops", "Növbəti: açıq və qapalı dövrə")))
+    body = B(Raw(f'<div class="twocol even"><div>{left}</div><div>{right}</div></div>'), row_btns(go("key1", "Cavabı yoxla", primary=True), go("m1-diagram", "Növbəti: açıq və qapalı dövrə")))
     return inner("Tapşırıq: dövrənin _sırasını_ qur", body, "Modul 1 · Tapşırıq",
                  "Addımlar qarışıqdır. Hər sıra nömrəsi üçün uyğun addımın hərfini seç."), ""
 
 
+@page("m1-diagram", "Modul 1 · Mexatronika")
+def p_m1_diagram():
+    def row(svg, title, text):
+        return f'<div class="lrow"><div class="dgw">{svg}</div><div><h3>{title}</h3><p>{text}</p></div></div>'
+    body = B(Raw(row(diagrams.loops(False), "Açıq dövrə", "Əmr verilir, nəticə ölçülmür. Məsələn, mühərrik həmişə eyni müddət işləyir; lentin nə qədər getdiyi yoxlanılmır.")
+                 + row(diagrams.loops(True), "Qapalı dövrə", "Nəticə ölçülür və əmr buna görə düzəldilir. Məsələn, mövqe sensoru lentin vəziyyətini bildirir, nəzarətçi mühərriki dayandırır.")),
+             row_btns(go("m1-loops", "Tapşırığa keç", primary=True)))
+    return inner("Açıq və qapalı dövrə: _sxemdə_", body, "Modul 1 · Sxem", "Fərq bir şeydədir: geribildirim sensoru nəticəni ölçüb nəzarətçiyə qaytarır."), ""
+
+
 @page("m1-loops", "Modul 1 · Mexatronika")
 def p_m1_loops():
-    cards = lib.CARDS([("Açıq dövrə", "Əmr verilir, nəticə ölçülmür. Məsələn, mühərrik həmişə eyni müddət işləyir; lentin nə qədər getdiyi yoxlanılmır.", "nəticə ölçülmür"),
-                       ("Qapalı dövrə", "Nəticə ölçülür və əmr buna görə düzəldilir. Məsələn, mövqe sensoru lentin vəziyyətini bildirir, nəzarətçi mühərriki dayandırır.", "geribildirim var", True)], kind="c2", sm=True)
     sc = ["Fan açılır və həmişə eyni sürətlə fırlanır; otağın temperaturu ölçülmür.",
           "Termostat otağın temperaturunu ölçür və lazım olan temperatura çatanda qızdırıcını söndürür.",
           "Konveyer mühərriki 5 saniyə işləyib dayanır; detalın harada olduğu yoxlanılmır."]
@@ -245,8 +241,8 @@ def p_m1_loops():
     for i, t in enumerate(sc, 1):
         rows += (f'<div class="sit"><span>{i}. {lib.esc(t)}</span><div class="c">{radio(f"m1_loop_{i}", "acik", f"{i}-ci hal: açıq dövrə")}</div>'
                  f'<div class="c">{radio(f"m1_loop_{i}", "qapali", f"{i}-ci hal: qapalı dövrə")}</div></div>')
-    body = B(cards, Raw(rows), row_btns(go("key1", "Cavabı yoxla", primary=True), go("m1-quiz", "Növbəti: özünü yoxla")))
-    return inner("Açıq dövrə, yoxsa _qapalı_ dövrə?", body, "Modul 1 · Tapşırıq"), ""
+    body = B(Raw(rows), row_btns(go("key1", "Cavabı yoxla", primary=True), go("m1-quiz", "Növbəti: özünü yoxla")))
+    return inner("Tapşırıq: açıq, yoxsa _qapalı_ dövrə?", body, "Modul 1 · Tapşırıq", "Hər vəziyyətdə nəticənin ölçülüb-ölçülmədiyinə bax."), ""
 
 
 @page("m1-quiz", "Modul 1 · Mexatronika")
@@ -276,9 +272,23 @@ def p_m2_prep():
                 "**Lay və doldurma.** Nazik lay səthi yaxşılaşdırır, amma vaxtı artıra bilər; divar sayı və infill sərfiyyata təsir edir.",
                 "**Önizləmə.** Layları gözdən keçir, birləşmə boşluğunu sınaqla müəyyən et; universal tolerans yoxdur."], cls="sm")
     callout = CALLOUT("İsti nozzle və platforma yanıq yarada bilər. Hərəkətli başlıqdan uzaq dur; çap emissiyaları üçün havalandırma təmin et.", kind="warn", title="Təhlükəsizlik")
-    body = Raw(f'<div class="wr" style="width:760px">{items}{callout}{row_btns(go("m2-trade", "Tapşırığa keç", primary=True))}</div>')
+    body = Raw(f'<div class="wr" style="width:760px">{items}{callout}{row_btns(go("m2-visual", "Növbəti: şəkillərlə", primary=True))}</div>')
     ph = img("slicer.jpg", "abs", "right:76px;top:126px;width:330px;height:470px", "Slicer proqramında dişli çarx modeli")
     return inner("Çapdan əvvəl modeli _ağıllı hazırla_", body, "Modul 2 · 3D çap") + ph, "pr"
+
+
+@page("m2-visual", "Modul 2 · 3D çap")
+def p_m2_visual():
+    def panel(title, svg, a, b):
+        return (f'<div class="pnl"><div class="hd">{title}</div><div class="dgw">{svg}</div>'
+                f'<div class="caps"><div><b>{a[0]}</b>{a[1]}</div><div><b>{b[0]}</b>{b[1]}</div></div></div>')
+    two = ('<div class="twocol even">'
+           + panel("Lay qalınlığı", diagrams.layers(), ("Qalın lay", "Çap sürətli gedir, əyri səthdə pillələr görünür."), ("Nazik lay", "Səth hamar olur, amma çap daha uzun çəkir."))
+           + panel("Daxili doldurma (infill)", diagrams.infill(), ("Az doldurma", "Detal yüngül olur; material və vaxt qənaət edilir."), ("Çox doldurma", "Detal adətən daha möhkəm olur; material və vaxt artır."))
+           + "</div>")
+    body = B(Raw(two), row_btns(go("m2-trade", "Tapşırığa keç", primary=True)))
+    return inner("Şəkildə: _lay qalınlığı_ və doldurma", body, "Modul 2 · Şəkillə izah",
+                 "Solda eyni maili divar iki cür çap olunub; qırıq xətt modelin istədiyi səthdir."), ""
 
 
 @page("m2-trade", "Modul 2 · 3D çap")
@@ -361,8 +371,22 @@ def p_m3_laser():
                    "**Kəsiyin eni.** Şüanın götürdüyü dar zolaq kerf deyilir; ölçü hesabında nəzərə alınır."], cls="sm")
     safety = CALLOUT("Materialı təsdiqlənmiş siyahı və SDS ilə yoxla. PVC/vinil kəsmə: təhlükəli xlorid buxarı və maşın korroziyası riski. Tüstü mənbədən çıxarılmalıdır; filtr qulluq edilməlidir. Qapaq və interlock bağlı qalır; kəsim nəzarətsiz buraxılmır.", kind="warn", title="Təhlükəsizlik")
     banner = img("laser-banner.jpg", "", "width:1128px;height:140px")
-    body = B(banner, Raw(f'<div class="twocol">{steps}{safety}</div>'), row_btns(go("m3-lcheck", "Növbəti: yoxlama siyahısı", primary=True)))
+    body = B(banner, Raw(f'<div class="twocol">{steps}{safety}</div>'), row_btns(go("m3-kerf", "Növbəti: kerf", primary=True)))
     return inner("Lazer kəsmə: _fokuslanmış şüa_", body, "Modul 3 · Lazer kəsmə"), ""
+
+
+@page("m3-kerf", "Modul 3 · CNC və lazer")
+def p_m3_kerf():
+    left = f'<div class="pnl"><div class="hd">Kəsik: yan görünüş</div><div class="dgw">{diagrams.kerf_section()}</div><div class="caps" style="grid-template-columns:1fr"><div>Şüa materialı nazik bir zolaq boyunca götürür. Bu zolağın eni <b style="display:inline">kerf</b> adlanır.</div></div></div>'
+    right = f'<div class="pnl"><div class="hd">Üstdən görünüş: kontur və kerf</div><div class="dgw">{diagrams.kerf_effect()}</div><div class="caps" style="grid-template-columns:1fr"><div>Qırıq xətt çəkdiyin konturdur. Rəngli zolaq şüanın götürdüyü kerf zolağıdır; o, xəttin ortasındadır.</div></div></div>'
+    qs = ["Hissənin xarici ölçüsü necə olur?", "Hissədəki deşiyin ölçüsü necə olur?"]
+    rows = ('<div class="twocol even">' + "".join(
+        f'<div class="mrow kq"><span class="n">{i}</span><span>{lib.esc(t)}</span>{combo(f"m3_kerf_{i}", f"{i}-ci sual: hərf", list("AB"))}</div>'
+        for i, t in enumerate(qs, 1)) + "</div>")
+    legend = f'<div class="btnrow" style="gap:24px;font-size:19px"><span>{lbadge("A")} bir az kiçik</span><span>{lbadge("B")} bir az böyük</span></div>'
+    body = B(Raw(f'<div class="twocol even">{left}{right}</div>'), Raw(legend), Raw(rows), row_btns(go("key3", "Cavabı yoxla", primary=True), go("m3-lcheck", "Növbəti: yoxlama siyahısı")))
+    return inner("Kerf: kəsik _nə qədər_ yer tutur?", body, "Modul 3 · Lazer kəsmə",
+                 "Tutaq ki, şüa çəkdiyin xəttin üstü ilə gedir və kerf nəzərə alınmayıb."), "kerf"
 
 
 @page("m3-lcheck", "Modul 3 · CNC və lazer")
@@ -493,7 +517,8 @@ def p_key2():
 def p_key3():
     a = keytable(["Tapşırıq", "Cavab", "Niyə"], [
         ["Təhlükəsiz, yoxsa təhlükəli", "1 təhlükəsiz · 2 təhlükəli · 3 təhlükəsiz · 4 təhlükəli", "Qoruyucu və dayandırma yoxlanır; hərəkətdə ölçmə, təmizləmə və bloklamanı yan keçmək qadağandır."],
-        ["Hansı üsul", "1 A · 2 B · 3 C · 4 C", "Mürəkkəb daxili forma: 3D çap. Metaldan dəqiq cib: CNC. Kontur kəsmə və səthə oyma: lazer."]])
+        ["Hansı üsul", "1 A · 2 B · 3 C · 4 C", "Mürəkkəb daxili forma: 3D çap. Metaldan dəqiq cib: CNC. Kontur kəsmə və səthə oyma: lazer."],
+        ["Kerf", "1 A · 2 B", "Şüa konturun xəttinin üstü ilə gedəndə o zolaqdakı material itir: xarici ölçü bir az kiçilir, deşik isə bir az böyüyür."]])
     b = keytable(["Test", "Cavab", "Niyə"], [
         ["1-ci sual", "B", "CAM-da kəsici yol və ya vektor kontur seçilir; alət toqquşması yoxlanılır."],
         ["2-ci sual", "D", "Qoruyucu bağlı qalır; əl, geyim və saç fırlanan hissələrdən uzaq tutulur."],
@@ -534,13 +559,13 @@ def p_thanks():
 
 # ================================================================== bookmarks
 BOOKMARKS = [
-    (1, "Başlıq", "cover"), (1, "Necə istifadə etməli", "howto"), (1, "Mündəricat", "toc"), (1, "Proqram", "dirs"),
+    (1, "Başlıq", "cover"), (1, "Mündəricat", "toc"), (1, "Proqram", "dirs"),
     (1, "Modul 1 · Mexatronika", "m1-parts"), (2, "Hissələr", "m1-parts"), (2, "Tapşırıq: hissə və vəzifə", "m1-match"), (2, "Bir dövrə", "m1-loop"),
-    (2, "Tapşırıq: dövrənin sırası", "m1-order"), (2, "Açıq və qapalı dövrə", "m1-loops"), (2, "Özünü yoxla", "m1-quiz"),
-    (1, "Modul 2 · 3D çap", "m2-flow"), (2, "Lay-lay qurulan detal", "m2-flow"), (2, "Modeli hazırla", "m2-prep"), (2, "Tapşırıq: ayar və nəticə", "m2-trade"),
+    (2, "Tapşırıq: dövrənin sırası", "m1-order"), (2, "Açıq və qapalı dövrə: sxem", "m1-diagram"), (2, "Tapşırıq: açıq, yoxsa qapalı", "m1-loops"), (2, "Özünü yoxla", "m1-quiz"),
+    (1, "Modul 2 · 3D çap", "m2-flow"), (2, "Lay-lay qurulan detal", "m2-flow"), (2, "Modeli hazırla", "m2-prep"), (2, "Şəkildə: lay və doldurma", "m2-visual"), (2, "Tapşırıq: ayar və nəticə", "m2-trade"),
     (2, "Təhlükəsizlik", "m2-safety"), (2, "Özünü yoxla", "m2-quiz"),
     (1, "Modul 3 · CNC və lazer", "m3-flow"), (2, "Modeldən emala", "m3-flow"), (2, "CNC təhlükəsizliyi", "m3-cnc"), (2, "Tapşırıq: təhlükəsiz, yoxsa təhlükəli", "m3-sit"),
-    (2, "Lazer kəsmə", "m3-laser"), (2, "Lazer yoxlama siyahısı", "m3-lcheck"), (2, "Özünü yoxla", "m3-quiz"),
+    (2, "Lazer kəsmə", "m3-laser"), (2, "Kerf", "m3-kerf"), (2, "Lazer yoxlama siyahısı", "m3-lcheck"), (2, "Özünü yoxla", "m3-quiz"),
     (1, "Modul 4 · Müqayisə", "m4-compare"), (2, "Üç yanaşma", "m4-compare"), (2, "Tapşırıq: hansı üsul", "m4-scen"),
     (1, "Modul 5 · H2 Grand Prix", "m5-h2gp"), (2, "Mühəndislik dövrü", "m5-cycle"),
     (1, "Yekun", "result"), (2, "Nəticə vərəqi", "result"), (2, "Mənim planım", "plan"),
@@ -576,6 +601,8 @@ def main():
     sections = []
     for i, (key, section, fn) in enumerate(PAGES, 1):
         body, cls = fn()
+        if key in ROOMY:
+            cls = (cls + " roomy").strip()
         prev_key = PAGES[i - 2][0] if i > 1 else None
         next_key = PAGES[i][0] if i < n else None
         ch = "" if key in ("cover", "thanks") and False else chrome(i, n, key, section, prev_key, next_key)

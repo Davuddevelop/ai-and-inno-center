@@ -184,3 +184,72 @@ a.go.sm { font-size: 10.5px; padding: 5px 12px; letter-spacing: 0.1em; }
 
 /* a page number sitting on a photograph is unreadable, and a cover does not need one */
 .cover .chrome .pg, .thanks .chrome .pg { display: none; }
+
+/* ------------------------------------------------------------- diagrams */
+:root { --layer: rgba(185, 255, 75, 0.30); }
+.dg { width: 100%; height: 100%; display: block; }
+.dg text { font-family: var(--sans); font-size: 15px; font-weight: 500; fill: var(--text); text-anchor: middle; }
+.dg .cap { font-size: 15px; font-weight: 400; fill: var(--muted); }
+.dg .lab { font-size: 15px; fill: var(--accent); font-family: var(--mono); letter-spacing: 0.08em; }
+.dg .sg { font-size: 16px; fill: var(--muted); }
+.dg .sgp { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; }   /* plus and minus at the junction, drawn as strokes so no font is involved */
+.dg .bx { fill: var(--bg2); stroke: var(--line2); stroke-width: 1.5; }
+.dg .bx.sn { stroke: var(--accent); stroke-width: 2.2; }
+.dg .jn { fill: var(--bg); stroke: var(--muted); stroke-width: 1.8; }
+.dg .ar { stroke: var(--muted); stroke-width: 2.2; fill: none; }
+.dg .ar.fb { stroke: var(--accent); stroke-width: 2.6; }
+.dg .ah { fill: var(--muted); } .dg .ah.g { fill: var(--accent); }
+.dg .lay { fill: var(--layer); stroke: var(--line2); stroke-width: 1; }
+.dg .ideal { stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 6 5; fill: none; }
+.dg .gnd { stroke: var(--muted); stroke-width: 2; }
+.dg .wall { fill: none; stroke: var(--text); stroke-width: 5; }
+.dg .inf { stroke: var(--accent); stroke-width: 1.8; }
+.dg .plate { fill: var(--layer); stroke: var(--line2); stroke-width: 1.4; }
+.dg .beam { fill: var(--accent); fill-opacity: 0.55; }
+.dg .spot { fill: var(--accent); }
+.dg .ext { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.dg .strip { fill: none; stroke: var(--accent); stroke-opacity: 0.5; stroke-width: 14; }
+.dg .nom { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 6 5; }
+.dg .hole { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+
+.pnl { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 8px; }
+.pnl .dgw { height: 214px; }
+.pnl .caps { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; font-size: 17px; line-height: 1.38; color: var(--muted); }
+.pnl .caps b { color: var(--text); display: block; margin-bottom: 2px; font-size: 18px; }
+.lrow { display: grid; grid-template-columns: 590px 1fr; gap: 30px; align-items: center; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.lrow h3 { font-family: var(--display); font-weight: 500; font-size: 28px; margin-bottom: 4px; }
+.lrow p { font-size: 20px; line-height: 1.4; color: var(--muted); }
+.lrow .dgw { width: 590px; }
+
+/* ------------------------------------------------------- contents: who is doing this */
+.idrow { display: grid; grid-template-columns: 1fr 190px; gap: 24px; margin-top: 12px; }
+.idf { display: flex; flex-direction: column; gap: 5px; }
+.idf span { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+
+/* ------------------------------------------- pages with room to spare get bigger type */
+.roomy .mrow { font-size: 25px; padding: 12px 0; }
+.roomy .mrow .n { font-size: 36px; }
+.roomy .pick { gap: 12px; }
+.roomy .pick .it { font-size: 22px; padding: 12px 16px; grid-template-columns: 42px 1fr; }
+.roomy .lb { width: 36px; height: 36px; font-size: 17px; }
+.roomy .crow { font-size: 25px; padding: 15px 0; gap: 20px; }
+.roomy .fld.chk { width: 32px; height: 32px; }
+.roomy .fld.rad { width: 30px; height: 30px; }
+.roomy .sit.h { font-size: 12px; padding: 0 0 8px; }
+.roomy .sit { font-size: 24px; padding: 18px 0; }
+.roomy .sit .c { font-size: 20px; }
+.roomy .trow .tl2 { font-size: 23px; }
+.roomy .q { padding: 14px 24px 12px; }
+.roomy .q .qh { font-size: 25px; margin-bottom: 8px; }
+.roomy .q .o { font-size: 21px; }
+.roomy .tbl.kt td { font-size: 19px; padding: 7px 10px; }
+.roomy .tbl.kt td:nth-child(2) { font-size: 17px; }   /* answer letters stay on one line */
+
+/* contents page: eight rows plus the name row need a tighter rhythm */
+.toc .body { gap: 7px; }
+.toc .idrow { margin-top: 8px; }
+
+/* kerf page: smaller drawings, the two questions share one row */
+.kerf .pnl .dgw { height: 168px; }
+.kerf .mrow.kq { grid-template-columns: 40px 1fr 80px; gap: 12px; padding: 6px 0; font-size: 21px; border-bottom: 0; }
+.kerf .mrow.kq .n { font-size: 30px; }

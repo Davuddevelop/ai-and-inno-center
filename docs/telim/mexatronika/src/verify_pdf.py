@@ -34,7 +34,7 @@ def ok(cond, name, extra=""):
 
 doc = pymupdf.open(PDF)
 N = doc.page_count
-ok(N == 32 and all(abs(p.rect.width - 960) < 1 and abs(p.rect.height - 540) < 1 for p in doc), "32 pages, all 16:9 (960 x 540 pt)", (N, doc[0].rect))
+ok(N == len(meta["pages"]) and all(abs(p.rect.width - 960) < 1 and abs(p.rect.height - 540) < 1 for p in doc), f"{N} pages, all 16:9 (960 x 540 pt)", (N, doc[0].rect))
 
 # ------------------------------------------------------------------ fields
 want = collections.Counter(f["kind"] for p in layout for f in p["fields"])
@@ -89,11 +89,11 @@ while todo:
         if nxt not in seen:
             seen.add(nxt); todo.append(nxt)
 ok(len(seen) == N, "every page can be reached by clicking from the cover", sorted(set(range(N)) - seen))
-back_to_toc = [p for p in range(1, N) if 2 not in edges[p]]
+pn = {p["key"]: p["n"] - 1 for p in meta["pages"]}
+back_to_toc = [p for p in range(1, N) if pn["toc"] not in edges[p] and p != pn["toc"]]
 ok(not back_to_toc, "every page links back to the contents", [p + 1 for p in back_to_toc][:5])
 # a quiz page must link to its answer key
 key_of = {"m1-quiz": "key1", "m2-quiz": "key2", "m3-quiz": "key3"}
-pn = {p["key"]: p["n"] - 1 for p in meta["pages"]}
 ok(all(pn[k] in edges[pn[q]] for q, k in key_of.items()), "each quiz page links to its answer key")
 
 # ------------------------------------------------------------------ bookmarks and metadata
