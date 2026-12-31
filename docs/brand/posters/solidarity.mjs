@@ -24,5 +24,5 @@ const tmp = here + 'tmp.html'; fs.writeFileSync(tmp, html);
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 2 });
 await page.goto(pathToFileURL(tmp).href); await page.evaluate(() => document.fonts.ready);
-await page.screenshot({ path: here + 'solidarity-day-2027.png' });
+await page.screenshot({ path: here + 'solidarity-day-2027.jpg', quality: 92 });
 await browser.close(); fs.rmSync(tmp);
